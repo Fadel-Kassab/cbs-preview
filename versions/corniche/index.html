@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coffee Beans & Shakes · Raouché, Beirut</title>
+<meta name="description" content="Coffee, shakes, crêpes and saj in Raouché, Beirut. Browse the menu and order on WhatsApp.">
+<meta name="theme-color" content="#FBF8F2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2716%27 fill=%27%23FBF8F2%27/%3E%3Ctext x=%2716%27 y=%2720.5%27 font-size=%2711%27 font-family=%27sans-serif%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27%23888%27%3ECBS%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Marcellus&family=Reem+Kufi:wght@500;600&family=Tajawal:wght@400;500;700&display=swap">
+<!--
+  CORNICHE · "Minutes from the sea"   (docs/DESIGN.md, D-031). Generated from versions/current: same features and order flow (D-004).
+  One self-contained page (D-002). The menu lives in data/menu.json and is copied
+  into the MENU-DATA block below by tools/sync-menu.py (D-024): never edit it here.
+  The site never places orders: it only writes a WhatsApp message (D-021, D-022).
+-->
+<style>
+:root{
+  --paper:#F4F3F0; --espresso:#3F2A20; --navy:#223652; --mocha:#826954; --steel:#6F8196; --latte:#BBA791;
+  --hair:#DCD3C8; --tint:#EAE5DE; --wa:#25D366; --ok:#1F7A45;
+  --f-head:'Marcellus',Georgia,serif; --f-body:'Manrope',system-ui,sans-serif;
+  --r-photo:12px; --r-bar:16px; --r-sheet:20px;
+  --chips-h:60px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+[lang=ar]{ --f-head:'Reem Kufi',Tahoma,sans-serif; --f-body:'Tajawal',Tahoma,sans-serif; }
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:calc(var(--chips-h) + 8px)}
+body{margin:0;background:var(--paper);color:var(--espresso);font:500 17px/1.5 var(--f-body);-webkit-font-smoothing:antialiased;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+body.has-bar{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+body.lock{overflow:hidden}
+img{display:block;max-width:100%}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--navy)}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px;border-radius:6px}
+.wrap{max-width:560px;margin:0 auto;padding-inline:20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ico{width:22px;height:22px;flex:none}
+
+/* ---------- Header ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;padding-block:12px;padding-top:calc(12px + env(safe-area-inset-top))}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.brand img{width:40px;height:40px;border-radius:50%}
+.brand span{font:600 16px/1.2 var(--f-head)}
+.lang{min-width:48px;min-height:48px;padding:0 14px;border:1px solid var(--latte);border-radius:999px;background:transparent;font-weight:600;font-size:15px}
+[lang=en] .lang{font-family:'Tajawal',Tahoma,sans-serif}
+[lang=ar] .lang{font-family:'Manrope',system-ui,sans-serif}
+
+/* ---------- Hero ---------- */
+.hero{text-align:center;padding-block:8px 20px}
+.badge{width:120px;height:120px;border-radius:50%;margin:0 auto 12px}
+.hero h1{font:600 34px/1.1 var(--f-head);margin:0;letter-spacing:-.01em}
+[lang=ar] .hero h1{line-height:1.3}
+.tagline{font:italic 500 18px/1.3 var(--f-head);color:var(--navy);margin:6px 0 0}
+[lang=ar] .tagline{font-style:normal;font-size:19px}
+.status{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:15px;color:var(--espresso)}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(31,122,69,.15)}
+.status.closed i{background:var(--mocha);box-shadow:0 0 0 4px rgba(130,105,84,.15)}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.quick a,.quick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;border-radius:var(--r-bar);border:1px solid var(--hair);background:var(--card);color:var(--espresso);text-decoration:none;font-size:14px;font-weight:600}
+.quick .primary{background:var(--navy);border-color:var(--navy);color:var(--on-accent)}
+.quick .wa-i{color:#1DA851}
+.rings{height:5px;border-top:1px solid var(--espresso);border-bottom:1px solid var(--navy);margin-block:22px 0;opacity:.85}
+.band{margin-top:22px;border-radius:var(--r-bar);overflow:hidden;aspect-ratio:5/3;background:var(--tint)}
+.band img{width:100%;height:100%;object-fit:cover}
+
+/* ---------- Section titles ---------- */
+.sec-title{font:600 26px/1.2 var(--f-head);margin:0;text-align:center}
+.orn{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px auto 4px;color:var(--mocha)}
+.orn::before,.orn::after{content:"";width:44px;height:1px;background:var(--latte)}
+.orn svg{display:block;flex:none}
+section{padding-block:28px 8px}
+
+/* ---------- Favourites ---------- */
+.favs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:20px;padding:16px 20px 6px;margin-inline:-20px;scrollbar-width:none}
+.favs::-webkit-scrollbar{display:none}
+.fav{flex:0 0 150px;scroll-snap-align:start}
+.fav .ph{width:150px;height:150px;border-radius:var(--r-photo);overflow:hidden}
+
+/* ---------- Product stage (D-034) ----------
+   Products are transparent cutouts. The backdrop is CSS only, built from each version's own tokens, so
+   the images stay reusable if the colours change:
+   - a soft light glow behind the product, fading into the card colour,
+   - a gentle darker floor at the bottom of the card,
+   - a small oval contact shadow on the floor, plus a light drop shadow that follows the product's shape.
+   Dark versions override --glow / --stage / --shade (see tools/make-versions.py). */
+:root{--glow:color-mix(in srgb,#fff 70%,var(--tint));--stage:color-mix(in srgb,var(--tint) 92%,var(--espresso));--shade:color-mix(in srgb,var(--espresso) 26%,transparent)}
+.thumb,.fav .ph{position:relative;isolation:isolate;background:var(--tint);background:radial-gradient(72% 62% at 50% 40%,var(--glow),transparent 75%),linear-gradient(180deg,var(--tint) 40%,var(--stage))}
+.thumb:has(img)::after,.fav .ph:has(img)::after{content:"";position:absolute;z-index:-1;left:20%;right:20%;bottom:6%;height:12%;border-radius:50%;background:radial-gradient(closest-side,var(--shade),transparent)}
+.thumb img,.fav .ph img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;box-sizing:border-box;padding:10% 10% 11%}
+.thumb img{filter:drop-shadow(0 2px 2px var(--shade))}
+.fav .ph img{filter:drop-shadow(0 5px 6px var(--shade))}
+.fav h3{font:500 16px/1.25 var(--f-body);margin:8px 0 2px}
+.fav .row-b{display:flex;align-items:center;justify-content:space-between;gap:6px}
+
+/* ---------- Menu: search + chips ---------- */
+.search{position:relative;margin-top:16px}
+.search input{width:100%;min-height:48px;border:1px solid var(--hair);border-radius:999px;background:var(--card);padding-inline:46px 16px;font-size:16px}
+.search svg{position:absolute;inset-inline-start:16px;top:50%;transform:translateY(-50%);color:var(--mocha)}
+.chips{position:sticky;top:0;z-index:20;background:var(--paper);margin-top:12px;border-bottom:1px solid var(--hair)}
+.chips .in{display:flex;gap:8px;overflow-x:auto;padding:8px 20px;scrollbar-width:none;max-width:560px;margin:0 auto}
+.chips .in::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--latte);background:transparent;font-size:15px;font-weight:600;color:var(--espresso);transition:background .2s,color .2s,border-color .2s}
+.chip[aria-current=true]{background:var(--navy);border-color:var(--navy);color:var(--on-accent)}
+.group{padding-top:26px;scroll-margin-top:calc(var(--chips-h) + 4px)}
+.group h2{font:600 26px/1.2 var(--f-head);margin:0}
+.sub{font:600 13px/1.3 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--mocha);margin:22px 0 4px}
+[lang=ar] .sub{font-size:15px;letter-spacing:0;text-transform:none;font-weight:500}
+.note{font-size:14px;color:var(--mocha);margin:0 0 4px}
+.list{list-style:none;margin:0;padding:0}
+.item{display:flex;align-items:center;gap:14px;padding-block:12px;border-bottom:1px solid var(--hair)}
+.item:last-child{border-bottom:0}
+.thumb{width:64px;height:64px;flex:none;border-radius:var(--r-photo);overflow:hidden;display:grid;place-items:center;color:var(--steel)}
+.info{flex:1;min-width:0}
+.nm{font:500 17px/1.3 var(--f-body);margin:0}
+[lang=ar] .nm{font-size:18px}
+.ds{font:400 15px/1.45 var(--f-body);color:var(--mocha);margin:2px 0 0}
+[lang=ar] .ds{font-size:16px;line-height:1.6}
+.pr{font:600 16px/1.3 var(--f-body);color:var(--navy);font-variant-numeric:tabular-nums;margin-top:4px;display:block}
+.pr.na{color:var(--steel);font-weight:500}
+.item.out{opacity:.5}
+.so{font-size:13px;font-weight:600;color:var(--mocha);white-space:nowrap}
+.empty{text-align:center;color:var(--mocha);padding:40px 0}
+
+/* add / stepper (same in rows, favourites and the sheet) */
+.ctl{flex:none}
+.add{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--navy);background:transparent;color:var(--navy);display:grid;place-items:center}
+.add:active{background:var(--navy);color:var(--on-accent)}
+.step{display:flex;align-items:center;height:44px;border-radius:999px;background:var(--navy);color:var(--on-accent);animation:pop .15s var(--ease)}
+.step button{width:40px;height:44px;border:0;background:transparent;color:inherit;font-size:20px;line-height:1;display:grid;place-items:center}
+.step span{min-width:18px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+@keyframes pop{from{transform:scale(.85);opacity:.6}to{transform:none;opacity:1}}
+
+/* ---------- Find us / contact ---------- */
+.map{position:relative;display:block;margin-top:16px;border-radius:var(--r-bar);overflow:hidden;aspect-ratio:16/9;background:var(--tint)}
+.map svg.grid{position:absolute;inset:0;width:100%;height:100%;color:var(--latte)}
+.map .pin{position:absolute;left:50%;top:44%;transform:translate(-50%,-100%);color:var(--navy)}
+.map .lbl{position:absolute;inset-inline:0;bottom:12px;text-align:center;font-size:14px;font-weight:600;color:var(--espresso)}
+.facts{margin:16px 0 0;padding:0;list-style:none}
+.facts li{display:flex;justify-content:space-between;gap:12px;padding-block:10px;border-bottom:1px solid var(--hair);font-size:16px}
+.facts li span:first-child{color:var(--mocha);font-weight:400}
+.facts li span:last-child{text-align:end;white-space:pre-line}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:999px;border:1px solid var(--navy);background:transparent;color:var(--navy);text-decoration:none;font-weight:600;font-size:16px;margin-top:16px;width:100%}
+.btn.solid{background:var(--navy);color:var(--on-accent)}
+.contact{display:grid;gap:10px;margin-top:16px}
+.contact a{display:flex;align-items:center;gap:14px;min-height:60px;padding-inline:16px;border-radius:var(--r-bar);background:var(--card);border:1px solid var(--hair);text-decoration:none;color:var(--espresso)}
+.contact a b{display:block;font-weight:600}
+.contact a small{display:block;color:var(--mocha);font-size:14px;font-weight:400;direction:ltr;unicode-bidi:isolate;text-align:start}
+[dir=rtl] .contact a small{text-align:end}
+footer{text-align:center;padding-block:36px 12px;color:var(--mocha);font-size:14px}
+footer .est{display:flex;align-items:center;justify-content:center;gap:10px;font:600 13px var(--f-body);letter-spacing:.12em;color:var(--espresso);margin-bottom:6px}
+footer .est svg{color:var(--mocha)}
+
+/* ---------- Bottom bar ---------- */
+.bar{position:fixed;z-index:30;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:536px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding-inline:18px;border:0;border-radius:var(--r-bar);background:var(--navy);color:var(--on-accent);box-shadow:0 10px 30px rgba(34,54,82,.28);font-size:16px;font-weight:600;transform:translateY(160%);transition:transform .25s var(--ease)}
+.bar.on{transform:none}
+.bar .l{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+.bar .heart.beat{animation:beat .4s var(--ease)}
+@keyframes beat{40%{transform:scale(1.3)}}
+
+/* ---------- Order sheet ---------- */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(63,42,32,.4);opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:41;inset-inline:0;bottom:0;max-width:560px;margin:0 auto;max-height:90dvh;display:flex;flex-direction:column;background:var(--paper);border-radius:var(--r-sheet) var(--r-sheet) 0 0;transform:translateY(105%);transition:transform .3s var(--ease);visibility:hidden}
+.sheet.on{transform:none;visibility:visible}
+.sheet .edge{height:5px;border-top:1px solid var(--espresso);border-bottom:1px solid var(--navy);margin:0 24px;opacity:.85}
+.sheet header{display:flex;align-items:center;justify-content:space-between;padding:6px 12px 6px 20px}
+[dir=rtl] .sheet header{padding:6px 20px 6px 12px}
+.sheet header h2{font:600 22px/1.2 var(--f-head);margin:0}
+.handle{display:block;width:40px;height:4px;border-radius:2px;background:var(--latte);margin:10px auto 8px;border:0;padding:0}
+.x{width:48px;height:48px;border:0;background:transparent;display:grid;place-items:center;color:var(--espresso)}
+.body{overflow-y:auto;padding:0 20px 12px;overscroll-behavior:contain}
+.line{display:flex;align-items:center;gap:12px;padding-block:10px;border-bottom:1px solid var(--hair)}
+.line .info .pr{margin-top:2px}
+.lbl2{font-size:14px;font-weight:600;color:var(--mocha);margin:20px 0 8px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;border-radius:999px;background:var(--tint)}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;font-size:15px;font-weight:600;text-align:center;line-height:1.15;padding-inline:4px;transition:background .2s,color .2s}
+.seg input:checked+span{background:var(--navy);color:var(--on-accent)}
+.seg input:focus-visible+span{outline:2px solid var(--navy);outline-offset:2px}
+.field{width:100%;min-height:52px;border:1px solid var(--hair);border-radius:14px;background:var(--card);padding:13px 16px;font-size:16px;margin-top:10px;resize:none}
+.picks{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.picks button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--latte);background:transparent;font-size:15px;font-weight:600}
+.picks button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:var(--on-accent)}
+.linkish{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:0;background:transparent;color:var(--navy);font-weight:600;padding:0;margin-top:8px}
+.foot{padding:12px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--hair);background:var(--paper)}
+.sum{display:flex;justify-content:space-between;align-items:baseline;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.sum small{display:block;font-size:13px;font-weight:400;color:var(--mocha)}
+.send{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;margin-top:12px;border-radius:999px;background:var(--navy);color:var(--on-accent);text-decoration:none;font-size:17px;font-weight:600}
+.send .wa-i{color:var(--wa)}
+.send[aria-disabled=true]{opacity:.45;pointer-events:none}
+.hint{text-align:center;font-size:13px;color:var(--mocha);margin:8px 0 0}
+.nothing{text-align:center;padding:24px 0;color:var(--mocha)}
+.nothing svg{margin:0 auto 8px;color:var(--latte)}
+
+:root{--paper:#FBF8F2;--espresso:#123241;--navy:#0E6683;--mocha:#4E6A75;--steel:#5D8A9A;--latte:#B9D3DC;--hair:#E3EBEE;--tint:#EFE4D2;--card:#FFFFFF;--on-accent:#FFFFFF;--r-photo:18px;--r-bar:22px;--r-sheet:28px}
+body{background:linear-gradient(180deg,#EAF3F5 0,var(--paper) 520px)}
+.mark{margin:4px auto 16px;width:120px}
+.hero h1{font-weight:400;letter-spacing:.01em}
+.tagline{font-family:var(--f-body);font-style:normal;font-weight:600;font-size:16px;color:var(--navy)}
+[lang=ar] .tagline{font-size:17px}
+.sec-title,.group h2{font-weight:400}
+[lang=ar] .sec-title,[lang=ar] .group h2,[lang=ar] .hero h1{font-weight:600}
+.mono{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff;font:400 13px 'Marcellus',serif;letter-spacing:.06em}
+.quick a,.contact a{border:0;box-shadow:0 6px 20px rgba(14,102,131,.10)}
+.search input{border-color:transparent;box-shadow:0 6px 20px rgba(14,102,131,.08)}
+.chip{border:0;background:var(--tint)}
+.chips{background:rgba(251,248,242,.94);backdrop-filter:blur(8px)}
+.band{border-radius:28px}
+.rings{height:12px;border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12' viewBox='0 0 40 12'%3E%3Cpath d='M0 6c5-5 10-5 15 0s10 5 15 0 7-4 10-2' fill='none' stroke='%230E6683' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x center;opacity:.8}
+.orn::before,.orn::after{background:var(--latte)} .orn{color:var(--navy)}
+.bar{box-shadow:0 12px 30px rgba(14,102,131,.30)}
+.sheet .edge{height:12px;border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12' viewBox='0 0 40 12'%3E%3Cpath d='M0 6c5-5 10-5 15 0s10 5 15 0 7-4 10-2' fill='none' stroke='%230E6683' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x center}
+.item{border-bottom-color:var(--hair)}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="brand" href="#top" aria-label="Coffee Beans & Shakes">
+    <span class="mono" aria-hidden="true">CBS</span>
+    <span data-t="shortName">Coffee Beans &amp; Shakes</span>
+  </a>
+  <button class="lang" id="lang" type="button" lang="ar">عربي</button>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120"><defs><clipPath id="sea"><circle cx="60" cy="60" r="57"/></clipPath></defs><g clip-path="url(#sea)"><rect width="120" height="120" fill="#EFE4D2"/><circle cx="60" cy="60" r="22" fill="#F2B880"/><rect y="66" width="120" height="60" fill="#0E6683"/><path d="M0 75c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0" stroke="#FBF8F2" stroke-width="2.5" fill="none"/><path d="M0 92c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0" stroke="#7FB5C7" stroke-width="2" fill="none"/></g><circle cx="60" cy="60" r="57" fill="none" stroke="#0E6683" stroke-width="2"/></svg></div>
+    <h1 data-t="name">Coffee Beans &amp; Shakes</h1>
+    <p class="tagline" data-t="tagline">Coffee & shakes, minutes from the sea</p>
+    <div class="status" id="status" aria-live="polite"><i></i><span></span></div>
+    <nav class="quick" aria-label="Quick actions">
+      <a class="primary" href="#menu"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="qMenu">Menu</span></a>
+      <a id="qWa" href="#" target="_blank" rel="noopener"><svg class="ico wa-i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg><span data-t="wa">WhatsApp</span></a>
+      <a id="qMap" href="#" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span data-t="qDir">Directions</span></a>
+    </nav>
+    <div class="band"><img src="../../assets/hero.webp" alt="" width="900" height="720"></div>
+    <div class="rings" aria-hidden="true"></div>
+  </div>
+
+  <section class="wrap" aria-labelledby="favT">
+    <h2 class="sec-title" id="favT" data-t="favs">Favourites</h2>
+    <div class="orn" aria-hidden="true"><svg width="16" height="15" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 11c2.5-3 5-3 7.5 0s5 3 7.5 0 4-3 5 0"/></svg></div>
+    <div class="favs" id="favs"></div>
+  </section>
+
+  <section id="menu" aria-labelledby="menuT">
+    <div class="wrap">
+      <h2 class="sec-title" id="menuT" data-t="menu">Menu</h2>
+      <div class="orn" aria-hidden="true"><svg width="16" height="15" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 11c2.5-3 5-3 7.5 0s5 3 7.5 0 4-3 5 0"/></svg></div>
+      <label class="search"><span class="sr" data-t="search">Search the menu</span>
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+        <input id="q" type="search" autocomplete="off" enterkeyhint="search" data-tp="search" placeholder="Search the menu">
+      </label>
+    </div>
+    <nav class="chips" aria-label="Menu categories"><div class="in" id="chips"></div></nav>
+    <div class="wrap" id="groups"></div>
+  </section>
+
+  <section class="wrap" id="find" aria-labelledby="findT">
+    <h2 class="sec-title" id="findT" data-t="findUs">Find us</h2>
+    <div class="orn" aria-hidden="true"><svg width="16" height="15" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 11c2.5-3 5-3 7.5 0s5 3 7.5 0 4-3 5 0"/></svg></div>
+    <a class="map" id="mapCard" href="#" target="_blank" rel="noopener">
+      <svg class="grid" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" stroke="currentColor"><path d="M-10 40 Q 80 30 160 60 T 340 50" stroke-width="10" opacity=".35"/><path d="M-10 120 L 330 95" stroke-width="6" opacity=".3"/><path d="M60 -10 L 95 190" stroke-width="5" opacity=".3"/><path d="M210 -10 Q 190 90 240 190" stroke-width="7" opacity=".3"/><path d="M-10 160 Q 120 150 330 170" stroke-width="3" opacity=".25"/></svg>
+      <svg class="pin" width="40" height="48" viewBox="0 0 24 28" fill="currentColor" aria-hidden="true"><path d="M12 27s-9-8-9-15a9 9 0 0 1 18 0c0 7-9 15-9 15Z"/><circle cx="12" cy="12" r="3.5" style="fill:var(--paper)"/></svg>
+      <span class="lbl" data-t="area">Raouché · Beirut</span>
+    </a>
+    <ul class="facts">
+      <li><span data-t="hoursL">Hours</span><span id="hours"></span></li>
+      <li><span data-t="areaL">Area</span><span data-t="areaV">Raouché, Beirut</span></li>
+    </ul>
+    <a class="btn solid" id="dirBtn" href="#" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span data-t="getDir">Get directions</span></a>
+  </section>
+
+  <section class="wrap" aria-labelledby="conT">
+    <h2 class="sec-title" id="conT" data-t="contact">Contact</h2>
+    <div class="orn" aria-hidden="true"><svg width="16" height="15" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 11c2.5-3 5-3 7.5 0s5 3 7.5 0 4-3 5 0"/></svg></div>
+    <div class="contact">
+      <a id="cWa" href="#" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" fill="#1DA851"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg><span><b data-t="wa">WhatsApp</b><small id="waTxt"></small></span></a>
+      <a id="cTel" href="#"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.8" stroke-linejoin="round"><path d="M5 3h3l2 5-2.5 1.5a11 11 0 0 0 7 7L16 14l5 2v3a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2Z"/></svg><span><b data-t="call">Call us</b><small id="telTxt"></small></span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div class="est"><svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true"><ellipse cx="5" cy="7" rx="4.2" ry="6.2"/><path d="M5 1.5c-1.6 2-1.6 9 0 11" style="stroke:var(--paper)" stroke-width="1" fill="none"/></svg><span data-t="est">EST. 2017</span><svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true"><ellipse cx="5" cy="7" rx="4.2" ry="6.2"/><path d="M5 1.5c-1.6 2-1.6 9 0 11" style="stroke:var(--paper)" stroke-width="1" fill="none"/></svg></div>
+  <span data-t="foot">Coffee Beans &amp; Shakes · Raouché, Beirut</span>
+</footer>
+
+<!-- Bottom bar: appears with the first item (D-017) -->
+<button class="bar" id="bar" type="button" aria-haspopup="dialog" aria-controls="sheet">
+  <span class="l"><svg class="heart ico" id="barHeart" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 9c2.5-3 5-3 7.5 0s5 3 7.5 0 4-3 5 0M2 15c2.5-3 5-3 7.5 0s5 3 7.5 0 4-3 5 0"/></svg><span id="barTxt"></span></span>
+  <span data-t="review">Review order</span>
+</button>
+
+<!-- Order sheet (D-017, D-019, D-021, D-022) -->
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT">
+  <button class="handle" type="button" data-close aria-label="Close"></button>
+  <header><h2 id="sheetT" data-t="yourOrder">Your order</h2>
+    <button class="x" type="button" data-close data-ta="close" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </header>
+  <div class="edge" aria-hidden="true"></div>
+  <div class="body" id="sheetBody"></div>
+  <div class="foot">
+    <div class="sum"><span data-t="subtotal">Subtotal</span><span><span id="sumV"></span><small id="sumN"></small></span></div>
+    <a class="send" id="send" href="#" target="_blank" rel="noopener"><svg class="ico wa-i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg><span data-t="send">Send on WhatsApp</span></a>
+    <p class="hint" data-t="hint">Opens WhatsApp with your order ready to send.</p>
+  </div>
+</div>
+
+<!-- MENU-DATA:START -->
+<script type="application/json" id="menu-data">{"meta":{"shop":{"en":"Coffee Beans & Shakes","ar":"كوفي بينز أند شايكس"},"currency":"LBP","updated":"2026-12-18","sources":{"board":"In-shop menu board photo (Context/69651.jpg)","google":"Google Business listing, pulled 2026-12-17 (Context/google-menu.md)","both":"On the board and on Google","photos":"Only in the owners' product photos (Context/cafe-photos); not on the board or Google (D-035)","owner":"Confirmed by the owner, with price, via the user (D-036)"},"notes":["price null = waiting for the user (O-002); shown as a placeholder on the site","photo = file name (without .webp) in assets/menu/: transparent cutouts built by tools/build-cutouts.py from Context/cafe-photos/ (D-034); null = styled placeholder (D-009)","available false = shown dimmed as Sold out (D-020)","group.show false = hidden from the site (none at the moment)","Arabic is a draft to be reviewed (O-009)"]},"groups":[{"id":"coffee","name":{"en":"Coffee","ar":"قهوة"},"show":true,"subs":[{"id":"hot","name":{"en":"Hot","ar":"ساخن"}},{"id":"iced","name":{"en":"Iced","ar":"مثلّج"}},{"id":"frappe","name":{"en":"Frappes","ar":"فرابيه"}}]},{"id":"tea","name":{"en":"Tea","ar":"شاي"},"show":true,"subs":[{"id":"teas","name":{"en":"Teas & infusions","ar":"شاي وأعشاب"}},{"id":"sahlab","name":{"en":"Warm & creamy","ar":"دافئ وكريمي"}}]},{"id":"shakes","name":{"en":"Shakes","ar":"ميلك شيك"},"show":true,"subs":[{"id":"milkshakes","name":{"en":"Milkshakes","ar":"ميلك شيك"}},{"id":"specialty","name":{"en":"Specialty","ar":"سبيشل"}}]},{"id":"fresh","name":{"en":"Fresh","ar":"طازج"},"show":true,"subs":[{"id":"juices","name":{"en":"Juices","ar":"عصائر"}},{"id":"smoothies","name":{"en":"Smoothies","ar":"سموذي"}}]},{"id":"food","name":{"en":"Food","ar":"أكل"},"show":true,"subs":[{"id":"saj","name":{"en":"Saj","ar":"صاج"},"note":{"en":"All served with fresh veggies on the side","ar":"تُقدَّم جميعها مع خضار طازجة"}},{"id":"crepes","name":{"en":"Crêpes","ar":"كريب"}}]},{"id":"drinks","name":{"en":"Drinks","ar":"مشروبات"},"show":true,"subs":[{"id":"soft","name":{"en":"Soft drinks","ar":"مشروبات غازية"}},{"id":"water","name":{"en":"Water","ar":"مياه"}}]},{"id":"shisha","name":{"en":"Shisha","ar":"أرغيلة"},"show":true,"subs":[{"id":"shisha","name":{"en":"Shisha","ar":"أرغيلة"}},{"id":"cigarettes","name":{"en":"Cigarettes","ar":"سجائر"}}]}],"items":[{"id":"turkish-coffee","group":"coffee","sub":"hot","name":{"en":"Turkish Coffee","ar":"قهوة تركية"},"desc":{"en":"Finely ground and slow-brewed the traditional way.","ar":"مطحونة ناعماً ومحضّرة على الطريقة التقليدية."},"price":150000,"photo":null,"available":true,"featured":false,"source":"both"},{"id":"espresso","group":"coffee","sub":"hot","name":{"en":"Espresso","ar":"إسبريسو"},"desc":{"en":"A rich, aromatic shot from Italian beans.","ar":"شوت غني وعطري من حبوب إيطالية."},"price":150000,"photo":"espresso","available":true,"featured":false,"source":"both"},{"id":"americano","group":"coffee","sub":"hot","name":{"en":"Americano","ar":"أمريكانو"},"desc":{"en":"Fresh espresso topped with hot water.","ar":"إسبريسو طازج مع ماء ساخن."},"price":200000,"photo":null,"available":true,"featured":false,"source":"both"},{"id":"macchiato","group":"coffee","sub":"hot","name":{"en":"Macchiato","ar":"ماكياتو"},"price":null,"photo":"macchiato","available":true,"featured":false,"source":"board"},{"id":"cappuccino","group":"coffee","sub":"hot","name":{"en":"Cappuccino","ar":"كابتشينو"},"desc":{"en":"Espresso with velvety steamed milk and foam.","ar":"إسبريسو مع حليب مبخّر ورغوة ناعمة."},"price":350000,"photo":"cappuccino","available":true,"featured":true,"source":"both"},{"id":"caffe-latte","group":"coffee","sub":"hot","name":{"en":"Caffè Latte","ar":"كافيه لاتيه"},"price":null,"photo":"cafe-latte","available":true,"featured":false,"source":"board"},{"id":"caramel-latte","group":"coffee","sub":"hot","name":{"en":"Caramel Latte","ar":"لاتيه بالكراميل"},"price":null,"photo":null,"available":true,"featured":false,"source":"board"},{"id":"mocha-latte","group":"coffee","sub":"hot","name":{"en":"Mocha Latte","ar":"موكا لاتيه"},"price":null,"photo":null,"available":true,"featured":false,"source":"board"},{"id":"white-latte","group":"coffee","sub":"hot","name":{"en":"White Latte","ar":"وايت لاتيه"},"price":null,"photo":null,"available":true,"featured":false,"source":"board"},{"id":"irish-latte","group":"coffee","sub":"hot","name":{"en":"Irish Latte","ar":"لاتيه إيرلندي"},"price":null,"photo":null,"available":true,"featured":false,"source":"board"},{"id":"cookies-latte","group":"coffee","sub":"hot","name":{"en":"Cookies Latte","ar":"لاتيه بالكوكيز"},"price":null,"photo":null,"available":true,"featured":false,"source":"board"},{"id":"nescafe-gold","group":"coffee","sub":"hot","name":{"en":"Nescafé Gold","ar":"نسكافيه غولد"},"price":null,"photo":null,"available":true,"featured":false,"source":"board"},{"id":"hot-chocolate","group":"coffee","sub":"hot","name":{"en":"Hot Chocolate","ar":"شوكولا ساخنة"},"desc":{"en":"Rich, velvety chocolate with creamy milk.","ar":"شوكولا غنية مع حليب كريمي."},"price":350000,"photo":"hot-chocolate","available":true,"featured":false,"source":"both"},{"id":"iced-coffee","group":"coffee","sub":"iced","name":{"en":"Iced Coffee","ar":"قهوة مثلّجة"},"price":null,"photo":null,"available":true,"featured":false,"source":"board"},{"id":"iced-latte","group":"coffee","sub":"iced","name":{"en":"Iced Latte","ar":"آيس لاتيه"},"desc":{"en":"Our specialty coffee, chilled and poured over ice.","ar":"قهوتنا المميّزة مبرّدة مع الثلج."},"price":400000,"photo":"iced-latte","available":true,"featured":true,"source":"both"},{"id":"spanish-latte","group":"coffee","sub":"iced","name":{"en":"Spanish Latte","ar":"سبانش لاتيه"},"desc":{"en":"Coffee, fresh milk and sweet condensed milk over ice.","ar":"قهوة وحليب طازج وحليب مكثّف محلّى مع الثلج."},"price":400000,"photo":"spanish-latte","available":true,"featured":false,"source":"both"},{"id":"matcha-iced-latte","group":"coffee","sub":"iced","name":{"en":"Matcha Iced Latte","ar":"آيس ماتشا لاتيه"},"desc":{"en":"Green matcha whisked with milk, served over ice.","ar":"ماتشا خضراء مخفوقة مع الحليب، تُقدَّم مع الثلج."},"price":500000,"photo":"matcha-iced-latte","available":true,"featured":false,"source":"owner"},{"id":"blended-frappe","group":"coffee","sub":"frappe","name":{"en":"Blended Frappe","ar":"فرابيه مخفوق"},"price":null,"photo":null,"available":true,"featured":false,"source":"board"},{"id":"frappuccino","group":"coffee","sub":"frappe","name":{"en":"Frappuccino","ar":"فرابتشينو"},"price":null,"photo":null,"available":true,"featured":false,"source":"board"},{"id":"mocha-frappe","group":"coffee","sub":"frappe","name":{"en":"Mocha Frappe","ar":"فرابيه موكا"},"desc":{"en":"Coffee, chocolate and creamy milk, blended with ice.","ar":"قهوة وشوكولا وحليب كريمي مخفوقة مع الثلج."},"price":400000,"photo":"mocha-frappe","available":true,"featured":false,"source":"both"},{"id":"caramel-frappe","group":"coffee","sub":"frappe","name":{"en":"Caramel Frappe","ar":"فرابيه كراميل"},"desc":{"en":"Coffee, smooth caramel and fresh milk, blended with ice.","ar":"قهوة وكراميل وحليب طازج مخفوقة مع الثلج."},"price":400000,"photo":"caramel-frappe","available":true,"featured":true,"source":"both"},{"id":"cookies-frappe","group":"coffee","sub":"frappe","name":{"en":"Cookies Frappe","ar":"فرابيه كوكيز"},"desc":{"en":"Thick and creamy, with crushed chocolate cookies.","ar":"كثيف وكريمي مع بسكويت الشوكولا المطحون."},"price":400000,"photo":"cookies-frappe","available":true,"featured":false,"source":"both"},{"id":"black-tea","group":"tea","sub":"teas","name":{"en":"Black Tea","ar":"شاي أسود"},"price":100000,"photo":"tea","available":true,"featured":false,"source":"both"},{"id":"lipton-extra-strong","group":"tea","sub":"teas","name":{"en":"Lipton Extra Strong","ar":"ليبتون إكسترا سترونغ"},"price":100000,"photo":null,"available":true,"featured":false,"source":"both"},{"id":"green-tea","group":"tea","sub":"teas","name":{"en":"Green Tea","ar":"شاي أخضر"},"price":100000,"photo":null,"available":true,"featured":false,"source":"both"},{"id":"green-tea-mint","group":"tea","sub":"teas","name":{"en":"Green Tea & Mint","ar":"شاي أخضر بالنعناع"},"price":100000,"photo":null,"available":true,"featured":false,"source":"both"},{"id":"green-tea-honey","group":"tea","sub":"teas","name":{"en":"Green Tea & Honey","ar":"شاي أخضر بالعسل"},"price":100000,"photo":null,"available":true,"featured":false,"source":"both"},{"id":"mint-tea","group":"tea","sub":"teas","name":{"en":"Mint","ar":"نعناع"},"price":100000,"photo":null,"available":true,"featured":false,"source":"both"},{"id":"chamomile","group":"tea","sub":"teas","name":{"en":"Chamomile","ar":"بابونج"},"price":100000,"photo":null,"available":true,"featured":false,"source":"both"},{"id":"lemon-verbena","group":"tea","sub":"teas","name":{"en":"Lemon Verbena","ar":"لويزة"},"price":100000,"photo":null,"available":true,"featured":false,"source":"both"},{"id":"cumin-lemon","group":"tea","sub":"teas","name":{"en":"Cumin & Lemon","ar":"كمّون وحامض"},"price":100000,"photo":null,"available":true,"featured":false,"source":"both"},{"id":"ginger-honey","group":"tea","sub":"teas","name":{"en":"Ginger & Honey","ar":"زنجبيل وعسل"},"price":100000,"photo":null,"available":true,"featured":false,"source":"both"},{"id":"aniseed","group":"tea","sub":"teas","name":{"en":"Aniseed","ar":"يانسون"},"price":100000,"photo":null,"available":true,"featured":false,"source":"both"},{"id":"zhourat","group":"tea","sub":"teas","name":{"en":"Lebanese Flowers (Zhourat)","ar":"زهورات"},"price":100000,"photo":null,"available":true,"featured":false,"source":"both"},{"id":"wild-thyme","group":"tea","sub":"teas","name":{"en":"Wild Thyme","ar":"زعتر برّي"},"price":100000,"photo":null,"available":true,"featured":false,"source":"both"},{"id":"sahlab","group":"tea","sub":"sahlab","name":{"en":"Sahlab","ar":"سحلب"},"desc":{"en":"A creamy, traditional milk drink with a hint of rose water.","ar":"مشروب حليب تقليدي كريمي بلمسة ماء ورد."},"price":350000,"photo":"sahlab","available":true,"featured":false,"source":"both"},{"id":"chocolate-milkshake","group":"shakes","sub":"milkshakes","name":{"en":"Chocolate Milkshake","ar":"ميلك شيك شوكولا"},"desc":{"en":"Smooth chocolate, fresh milk and ice cream.","ar":"شوكولا ناعمة وحليب طازج وبوظة."},"price":400000,"photo":"chocolate-milkshake","available":true,"featured":false,"source":"both"},{"id":"strawberry-milkshake","group":"shakes","sub":"milkshakes","name":{"en":"Strawberry Milkshake","ar":"ميلك شيك فريز"},"desc":{"en":"Sweet strawberries, fresh milk and ice cream.","ar":"فريز حلو وحليب طازج وبوظة."},"price":400000,"photo":"strawberry-milkshake","available":true,"featured":false,"source":"both"},{"id":"vanilla-milkshake","group":"shakes","sub":"milkshakes","name":{"en":"Vanilla Milkshake","ar":"ميلك شيك فانيلا"},"desc":{"en":"Premium vanilla and fresh milk, rich and velvety.","ar":"فانيلا فاخرة وحليب طازج، غني وناعم."},"price":400000,"photo":"vanilla-milkshake","available":true,"featured":false,"source":"both"},{"id":"oreo-milkshake","group":"shakes","sub":"milkshakes","name":{"en":"Oreo Milkshake","ar":"ميلك شيك أوريو"},"desc":{"en":"Blended with crushed Oreo cookies.","ar":"مخفوق مع بسكويت أوريو المطحون."},"price":400000,"photo":"oreo-milkshake","available":true,"featured":false,"source":"both"},{"id":"lotus-milkshake","group":"shakes","sub":"milkshakes","name":{"en":"Lotus Milkshake","ar":"ميلك شيك لوتس"},"desc":{"en":"Lotus Biscoff spread with a caramelised finish.","ar":"كريمة لوتس بلمسة كراميل."},"price":400000,"photo":"lotus-milkshake","available":true,"featured":true,"source":"both"},{"id":"bueno-milkshake","group":"shakes","sub":"milkshakes","name":{"en":"Bueno Milkshake","ar":"ميلك شيك بوينو"},"desc":{"en":"Bueno chocolate with a rich hazelnut taste.","ar":"شوكولا بوينو بطعم البندق الغني."},"price":400000,"photo":"bueno-milkshake","available":true,"featured":false,"source":"both"},{"id":"black-and-white","group":"shakes","sub":"specialty","name":{"en":"Black & White","ar":"بلاك أند وايت"},"desc":{"en":"Vanilla and white chocolate, sweet and creamy.","ar":"فانيلا وشوكولا بيضاء، حلو وكريمي."},"price":400000,"photo":null,"available":true,"featured":false,"source":"both"},{"id":"popcorn-shake","group":"shakes","sub":"specialty","name":{"en":"Popcorn Shake","ar":"ميلك شيك بوشار"},"desc":{"en":"Creamy milkshake with sweet popcorn flavour.","ar":"ميلك شيك كريمي بنكهة البوشار الحلو."},"price":400000,"photo":"popcorn-shake","available":true,"featured":false,"source":"both"},{"id":"blue-hawaii","group":"shakes","sub":"specialty","name":{"en":"Blue Hawaii","ar":"بلو هاواي"},"desc":{"en":"A tropical, colourful and refreshing fruit blend.","ar":"مزيج فواكه استوائي منعش وملوّن."},"price":400000,"photo":"blue-hawaii","available":true,"featured":true,"source":"both"},{"id":"jungle-juice","group":"shakes","sub":"specialty","name":{"en":"Jungle Juice","ar":"جنغل جوس"},"price":null,"photo":null,"available":true,"featured":false,"source":"board"},{"id":"orange-juice","group":"fresh","sub":"juices","name":{"en":"Orange Juice","ar":"عصير برتقال"},"desc":{"en":"Freshly squeezed and served chilled.","ar":"معصور طازجاً ويُقدَّم بارداً."},"price":300000,"photo":"orange-juice","available":true,"featured":false,"source":"both"},{"id":"lemonade","group":"fresh","sub":"juices","name":{"en":"Lemonade","ar":"ليموناضة"},"price":null,"photo":null,"available":true,"featured":false,"source":"board"},{"id":"minted-lemonade","group":"fresh","sub":"juices","name":{"en":"Minted Lemonade","ar":"ليموناضة بالنعناع"},"desc":{"en":"Fresh lemons and mint leaves over ice.","ar":"حامض طازج وورق نعناع مع الثلج."},"price":500000,"photo":"minted-lemonade","available":true,"featured":false,"source":"both"},{"id":"strawberry-smoothie","group":"fresh","sub":"smoothies","name":{"en":"Strawberry Smoothie","ar":"سموذي فريز"},"price":null,"photo":null,"available":true,"featured":false,"source":"board"},{"id":"melon-smoothie","group":"fresh","sub":"smoothies","name":{"en":"Melon Smoothie","ar":"سموذي شمّام"},"desc":{"en":"Sweet, juicy melon, light and refreshing.","ar":"شمّام حلو وطازج، خفيف ومنعش."},"price":400000,"photo":"melon-smoothie","available":true,"featured":false,"source":"both"},{"id":"mango-smoothie","group":"fresh","sub":"smoothies","name":{"en":"Mango Smoothie","ar":"سموذي مانغو"},"desc":{"en":"Ripe mango, naturally sweet and tropical.","ar":"مانغو ناضج، حلو واستوائي."},"price":400000,"photo":"mango-smoothie","available":true,"featured":false,"source":"both"},{"id":"mixed-berries-smoothie","group":"fresh","sub":"smoothies","name":{"en":"Mixed Berries Smoothie","ar":"سموذي توت مشكّل"},"desc":{"en":"Sweet and tangy mixed berries.","ar":"توت مشكّل حلو وحامض."},"price":400000,"photo":"mixed-berries-smoothie","available":true,"featured":false,"source":"both"},{"id":"cbs-exotic-mix","group":"fresh","sub":"smoothies","name":{"en":"CBS Exotic Mix","ar":"إكزوتيك ميكس CBS"},"price":null,"photo":null,"available":true,"featured":false,"source":"board"},{"id":"saj-cheese","group":"food","sub":"saj","name":{"en":"Cheese Saj","ar":"صاج جبنة"},"price":null,"photo":"cheese-saj","available":true,"featured":false,"source":"board"},{"id":"saj-cheese-thyme","group":"food","sub":"saj","name":{"en":"Cheese & Thyme Saj","ar":"صاج جبنة وزعتر"},"price":null,"photo":"cheese-thyme-saj","available":true,"featured":false,"source":"board"},{"id":"saj-turkey-cheese","group":"food","sub":"saj","name":{"en":"Turkey & Cheese Saj","ar":"صاج حبش وجبنة"},"price":null,"photo":null,"available":true,"featured":false,"source":"board"},{"id":"saj-kafta","group":"food","sub":"saj","name":{"en":"Kafta Saj","ar":"صاج كفتة"},"price":null,"photo":null,"available":true,"featured":false,"source":"board"},{"id":"saj-thyme","group":"food","sub":"saj","name":{"en":"Thyme Saj","ar":"صاج زعتر"},"price":null,"photo":null,"available":true,"featured":false,"source":"board"},{"id":"saj-kishek","group":"food","sub":"saj","name":{"en":"Kishek Saj","ar":"صاج كشك"},"price":null,"photo":null,"available":true,"featured":false,"source":"board"},{"id":"crepe-nutella","group":"food","sub":"crepes","name":{"en":"Nutella Crêpe","ar":"كريب نوتيلا"},"desc":{"en":"Golden crêpe generously filled with Nutella.","ar":"كريب ذهبي محشو بالنوتيلا."},"price":400000,"photo":"nutella-crepe","available":true,"featured":false,"source":"both"},{"id":"crepe-kinder","group":"food","sub":"crepes","name":{"en":"Kinder Crêpe","ar":"كريب كيندر"},"desc":{"en":"Filled with Kinder and Nutella chocolate.","ar":"محشو بشوكولا كيندر ونوتيلا."},"price":400000,"photo":"kinder-crepe","available":true,"featured":true,"source":"both"},{"id":"crepe-lotus","group":"food","sub":"crepes","name":{"en":"Lotus Crêpe","ar":"كريب لوتس"},"desc":{"en":"Lotus Biscoff spread with a caramel drizzle.","ar":"كريمة لوتس مع صلصة الكراميل."},"price":400000,"photo":"lotus-crepe","available":true,"featured":false,"source":"both"},{"id":"crepe-hersheys","group":"food","sub":"crepes","name":{"en":"Hershey's Crêpe","ar":"كريب هيرشيز"},"price":null,"photo":null,"available":true,"featured":false,"source":"board"},{"id":"crepe-cbs-special","group":"food","sub":"crepes","name":{"en":"CBS Special Crêpe","ar":"كريب CBS سبيشل"},"price":null,"photo":null,"available":true,"featured":false,"source":"board"},{"id":"pepsi","group":"drinks","sub":"soft","name":{"en":"Pepsi","ar":"بيبسي"},"price":100000,"photo":"pepsi","available":true,"featured":false,"source":"google"},{"id":"pepsi-diet","group":"drinks","sub":"soft","name":{"en":"Pepsi Diet","ar":"بيبسي دايت"},"price":100000,"photo":"pepsi-diet","available":true,"featured":false,"source":"google"},{"id":"7up","group":"drinks","sub":"soft","name":{"en":"7up","ar":"سفن أب"},"price":100000,"photo":null,"available":true,"featured":false,"source":"google"},{"id":"7up-zero","group":"drinks","sub":"soft","name":{"en":"7up Zero Sugar","ar":"سفن أب زيرو"},"price":100000,"photo":"7up-zero","available":true,"featured":false,"source":"google"},{"id":"mirinda-orange","group":"drinks","sub":"soft","name":{"en":"Mirinda Orange","ar":"ميريندا برتقال"},"price":100000,"photo":"mirinda-orange","available":true,"featured":false,"source":"google"},{"id":"red-bull","group":"drinks","sub":"soft","name":{"en":"Red Bull","ar":"ريد بول"},"price":300000,"photo":"red-bull","available":true,"featured":false,"source":"google"},{"id":"dark-blue","group":"drinks","sub":"soft","name":{"en":"Dark Blue Energy Drink","ar":"دارك بلو"},"price":100000,"photo":"dark-blue","available":true,"featured":false,"source":"owner"},{"id":"boom-boom","group":"drinks","sub":"soft","name":{"en":"Boom Boom Energy Drink","ar":"بوم بوم"},"price":150000,"photo":"boom-boom","available":true,"featured":false,"source":"owner"},{"id":"lipton-ice-tea-peach","group":"drinks","sub":"soft","name":{"en":"Lipton Ice Tea · Peach","ar":"ليبتون آيس تي · دراق"},"price":125000,"photo":"lipton-peach","available":true,"featured":false,"source":"google"},{"id":"lipton-ice-tea-peach-zero","group":"drinks","sub":"soft","name":{"en":"Lipton Ice Tea · Peach Zero","ar":"ليبتون آيس تي · دراق زيرو"},"price":125000,"photo":"lipton-peach-zero","available":true,"featured":false,"source":"google"},{"id":"lipton-ice-tea-mango","group":"drinks","sub":"soft","name":{"en":"Lipton Ice Tea · Mango","ar":"ليبتون آيس تي · مانغو"},"price":125000,"photo":"lipton-mango","available":true,"featured":false,"source":"google"},{"id":"lipton-ice-tea-red-fruits","group":"drinks","sub":"soft","name":{"en":"Lipton Ice Tea · Red Fruits","ar":"ليبتون آيس تي · فواكه حمراء"},"price":125000,"photo":"lipton-red-fruits","available":true,"featured":false,"source":"google"},{"id":"lipton-ice-tea-red-fruits-zero","group":"drinks","sub":"soft","name":{"en":"Lipton Ice Tea · Red Fruits Zero","ar":"ليبتون آيس تي · فواكه حمراء زيرو"},"price":125000,"photo":null,"available":true,"featured":false,"source":"google"},{"id":"sohat-water","group":"drinks","sub":"water","name":{"en":"Sohat Water","ar":"مياه صحّة"},"price":90000,"photo":"sohat-water","available":true,"featured":false,"source":"google"},{"id":"rim-sparkling","group":"drinks","sub":"water","name":{"en":"Rim Sparkling Water","ar":"ريم مياه فوّارة"},"price":100000,"photo":"rim-sparkling-water","available":true,"featured":false,"source":"google"},{"id":"rim-sparkling-lemon","group":"drinks","sub":"water","name":{"en":"Rim Sparkling · Lemon","ar":"ريم فوّارة · حامض"},"price":null,"photo":null,"available":true,"featured":false,"source":"google"},{"id":"rim-sparkling-apple","group":"drinks","sub":"water","name":{"en":"Rim Sparkling · Green Apple","ar":"ريم فوّارة · تفاح أخضر"},"price":100000,"photo":"rim-sparkling-apple","available":true,"featured":false,"source":"google"},{"id":"shisha","group":"shisha","sub":"shisha","name":{"en":"Shisha (all flavours)","ar":"أرغيلة (كل النكهات)"},"price":null,"photo":null,"available":true,"featured":false,"source":"board"},{"id":"cigarettes","group":"shisha","sub":"cigarettes","name":{"en":"Cigarettes (all types)","ar":"سجائر (كل الأنواع)"},"price":null,"photo":null,"available":true,"featured":false,"source":"board"}]}</script>
+<!-- MENU-DATA:END -->
+
+<script>
+/* ================= Settings (D-023) ================= */
+const CFG = {
+  // The shop's WhatsApp for orders (81 600 533, from the menu board and Google). D-023, LAUNCH-CHECKLIST #1
+  WHATSAPP_NUMBER: "96181600533",
+  PHONE: "+9611808429", PHONE_TXT: "01 808 429 · ext. 218",
+  MAPS: "https://www.google.com/maps/search/?api=1&query=VFVF%2BG5%2C%20Beirut",   // O-008: confirm the pin
+  // Google Maps, checked 2026-12-17 (O-003): every day 6 AM; closes 12:30 AM, or 1 AM after Friday and Saturday.
+  // close[] is indexed by the day the shop OPENED (0 = Sunday); a close earlier than open means after midnight.
+  HOURS: { open: "06:00", close: ["00:30", "00:30", "00:30", "00:30", "00:30", "01:00", "01:00"] },
+  IMG: "../../assets/menu/"
+};
+
+/* ================= Text (EN / AR, O-009) ================= */
+const T = {
+  en: {
+    shortName:"Coffee Beans & Shakes", name:"Coffee Beans & Shakes", tagline:"Coffee & shakes, minutes from the sea",
+    qMenu:"Menu", qDir:"Directions", favs:"Favourites", menu:"Menu", search:"Search the menu",
+    findUs:"Find us", area:"Raouché · Beirut", hoursL:"Hours", areaL:"Area", areaV:"Raouché, Beirut",
+    getDir:"Get directions", contact:"Contact", call:"Call us", est:"EST. 2017",
+    foot:"Coffee Beans & Shakes · Raouché, Beirut", review:"Review order", yourOrder:"Your order",
+    close:"Close", subtotal:"Subtotal", send:"Send on WhatsApp", hint:"Opens WhatsApp with your order ready to send.",
+    langBtn:"عربي", add:"Add", remove:"Remove one", more:"Add one", soldOut:"Sold out", priceSoon:"Price soon",
+    noResults:"Nothing found. Try another word.", items:n=>n===1?"1 item":n+" items",
+    openNow:t=>"Open now · until "+t, closedNow:t=>"Closed · opens at "+t, daily:(a,b,c)=>"Daily "+a+" – "+b+"\nFri & Sat until "+c,
+    orderType:"Order type", types:{delivery:"Delivery", dinein:"Dine in", takeaway:"Take away"},
+    addrPh:"Address (optional)", tablePh:"Table number (optional)", pickupL:"Pickup (optional)",
+    picks:{asap:"As soon as possible", m15:"In 15 min", m30:"In 30 min"},
+    addNote:"Add a note", notePh:"e.g. less sugar", emptyCart:"Your order is empty.", unpriced:"+ items priced at the shop",
+    wa:"WhatsApp", currency:"LBP",
+    tk:{order:"ORDER", address:"Address", table:"Table", pickup:"Pickup", note:"Note", subtotal:"Subtotal", unpriced:"(some prices to confirm)"},
+    ampm:h=>h<12?"AM":"PM"
+  },
+  ar: {
+    shortName:"كوفي بينز أند شايكس", name:"كوفي بينز أند شايكس", tagline:"قهوة وميلك شيك على بُعد دقائق من البحر",
+    qMenu:"المنيو", qDir:"الاتجاهات", favs:"المفضّلة", menu:"المنيو", search:"ابحث في المنيو",
+    findUs:"موقعنا", area:"الروشة · بيروت", hoursL:"الدوام", areaL:"المنطقة", areaV:"الروشة، بيروت",
+    getDir:"خذني إلى هناك", contact:"تواصل معنا", call:"اتصل بنا", est:"منذ 2017",
+    foot:"كوفي بينز أند شايكس · الروشة، بيروت", review:"راجع الطلب", yourOrder:"طلبك",
+    close:"إغلاق", subtotal:"المجموع", send:"أرسل على واتساب", hint:"يفتح واتساب ورسالة طلبك جاهزة للإرسال.",
+    langBtn:"EN", add:"أضف", remove:"أزل واحداً", more:"أضف واحداً", soldOut:"نفد", priceSoon:"السعر قريباً",
+    noResults:"لا نتائج. جرّب كلمة أخرى.", items:n=>n===1?"صنف واحد":n===2?"صنفان":n+" أصناف",
+    openNow:t=>"مفتوح الآن · حتى "+t, closedNow:t=>"مغلق · يفتح "+t, daily:(a,b,c)=>"يومياً "+a+" – "+b+"\nالجمعة والسبت حتى "+c,
+    orderType:"نوع الطلب", types:{delivery:"توصيل", dinein:"بالمقهى", takeaway:"سفري"},
+    addrPh:"العنوان (اختياري)", tablePh:"رقم الطاولة (اختياري)", pickupL:"وقت الاستلام (اختياري)",
+    picks:{asap:"بأسرع وقت", m15:"بعد 15 دقيقة", m30:"بعد 30 دقيقة"},
+    addNote:"أضف ملاحظة", notePh:"مثلاً: سكر خفيف", emptyCart:"طلبك فارغ.", unpriced:"+ أصناف تُسعَّر في المقهى",
+    wa:"واتساب", currency:"ل.ل.",
+    tk:{order:"طلب", address:"العنوان", table:"الطاولة", pickup:"الاستلام", note:"ملاحظة", subtotal:"المجموع", unpriced:"(بعض الأسعار تُؤكَّد لاحقاً)"},
+    ampm:h=>h<12?"ص":"م"
+  }
+};
+
+/* ================= State ================= */
+const M = JSON.parse(document.getElementById("menu-data").textContent);
+const byId = Object.fromEntries(M.items.map(i => [i.id, i]));
+const store = {
+  get(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v ?? d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let lang = store.get("cbs-lang", (navigator.language || "").toLowerCase().startsWith("ar") ? "ar" : "en");
+let cart = store.get("cbs-cart", {});
+for (const id in cart) if (!byId[id] || !byId[id].available || !(cart[id] > 0)) delete cart[id];
+const order = { type: "dinein", address: store.get("cbs-address", ""), table: "", pickup: "", note: "", noteOpen: false }; // Dine in preselected (D-019)
+
+const $ = s => document.querySelector(s);
+const t = () => T[lang];
+const fmt = n => n.toLocaleString("en-US");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const nm = i => i.name[lang] || i.name.en;
+const wa = text => "https://wa.me/" + CFG.WHATSAPP_NUMBER + (text ? "?text=" + encodeURIComponent(text) : "");
+
+const IC = {
+  plus: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  heart: '<svg width="26" height="24" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 9c2.5-3 5-3 7.5 0s5 3 7.5 0 4-3 5 0M2 15c2.5-3 5-3 7.5 0s5 3 7.5 0 4-3 5 0"/></svg>'
+};
+
+/* ================= Rendering ================= */
+function photo(i, size){
+  return i.photo
+    ? `<img src="${CFG.IMG}${i.photo}.webp" alt="" width="${size}" height="${size}" loading="lazy" decoding="async">`
+    : IC.heart;                                         // branded placeholder (D-028)
+}
+function priceHTML(i){
+  return i.price ? `<span class="pr">${fmt(i.price)}</span>` : `<span class="pr na">${t().priceSoon}</span>`;
+}
+function ctlHTML(i){
+  if (!i.available) return `<span class="so">${t().soldOut}</span>`;
+  const q = cart[i.id] || 0, n = esc(nm(i));
+  if (!q) return `<button class="add" type="button" data-add="${i.id}" aria-label="${t().add}: ${n}">${IC.plus}</button>`;
+  return `<div class="step"><button type="button" data-dec="${i.id}" aria-label="${t().remove}: ${n}">−</button><span aria-live="polite">${q}</span><button type="button" data-inc="${i.id}" aria-label="${t().more}: ${n}">+</button></div>`;
+}
+
+function renderStatic(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-t]").forEach(e => { const v = t()[e.dataset.t]; if (typeof v === "string") e.textContent = v; });
+  document.querySelectorAll("[data-tp]").forEach(e => e.placeholder = t()[e.dataset.tp]);
+  document.querySelectorAll("[data-ta]").forEach(e => e.setAttribute("aria-label", t()[e.dataset.ta]));
+  const lb = $("#lang"); lb.textContent = t().langBtn; lb.lang = lang === "ar" ? "en" : "ar";
+  $("#qWa").href = $("#cWa").href = wa("");
+  $("#qMap").href = $("#mapCard").href = $("#dirBtn").href = CFG.MAPS;
+  $("#cTel").href = "tel:" + CFG.PHONE; $("#telTxt").textContent = CFG.PHONE_TXT;
+  $("#waTxt").textContent = "+" + CFG.WHATSAPP_NUMBER.replace(/^961(\d{2})(\d{3})(\d{3})$/, "961 $1 $2 $3");
+  $("#hours").textContent = t().daily(clock(CFG.HOURS.open), clock(CFG.HOURS.close[0]), clock(CFG.HOURS.close[5]));
+  status();
+}
+
+function renderFavs(){
+  $("#favs").innerHTML = M.items.filter(i => i.featured && M.groups.find(g => g.id === i.group)?.show).map(i => `
+    <article class="fav" data-id="${i.id}">
+      <div class="ph">${photo(i, 150)}</div>
+      <h3>${esc(nm(i))}</h3>
+      <div class="row-b">${priceHTML(i)}<div class="ctl">${ctlHTML(i)}</div></div>
+    </article>`).join("");
+}
+
+function renderMenu(){
+  const groups = M.groups.filter(g => g.show);
+  $("#chips").innerHTML = groups.map((g, k) => `<button class="chip" type="button" data-go="${g.id}" aria-current="${k === 0}">${esc(g.name[lang])}</button>`).join("");
+  $("#groups").innerHTML = groups.map(g => `
+    <div class="group" id="g-${g.id}" data-g="${g.id}">
+      <h2>${esc(g.name[lang])}</h2>
+      ${g.subs.map(s => {
+        const items = M.items.filter(i => i.group === g.id && i.sub === s.id);
+        if (!items.length) return "";
+        return `<div class="subwrap">
+          ${g.subs.length > 1 || s.name.en !== g.name.en ? `<h3 class="sub">${esc(s.name[lang])}</h3>` : ""}
+          ${s.note ? `<p class="note">${esc(s.note[lang])}</p>` : ""}
+          <ul class="list">${items.map(i => `
+            <li class="item${i.available ? "" : " out"}" data-id="${i.id}" data-s="${esc((i.name.en + " " + i.name.ar).toLowerCase())}">
+              <div class="thumb">${photo(i, 64)}</div>
+              <div class="info"><p class="nm">${esc(nm(i))}</p>${i.desc ? `<p class="ds">${esc(i.desc[lang])}</p>` : ""}${priceHTML(i)}</div>
+              <div class="ctl">${ctlHTML(i)}</div>
+            </li>`).join("")}</ul></div>`;
+      }).join("")}
+    </div>`).join("") + `<p class="empty" id="none" hidden>${t().noResults}</p>`;
+  spy();
+  filter();
+}
+
+/* Update every control showing one item, keeping keyboard focus in place */
+function refreshItem(id){
+  const i = byId[id], act = document.activeElement;
+  const had = act && act.closest(".ctl") && (act.dataset.add === id || act.dataset.inc === id || act.dataset.dec === id) ? (act.dataset.dec ? "dec" : "inc") : null;
+  document.querySelectorAll(`[data-id="${id}"] .ctl`).forEach(c => {
+    c.innerHTML = ctlHTML(i);
+    if (had) { const b = c.querySelector(`[data-${had}]`) || c.querySelector("[data-inc]") || c.querySelector("[data-add]"); if (b && c.closest(".item, .fav") === act.closest?.(".item, .fav")) b.focus(); }
+  });
+}
+
+/* ================= Cart ================= */
+function setQty(id, q){
+  if (q > 0) cart[id] = q; else delete cart[id];
+  store.set("cbs-cart", cart);
+  refreshItem(id);
+  renderBar();
+  if ($("#sheet").classList.contains("on")) renderSheet();
+}
+function totals(){
+  let count = 0, sum = 0, unpriced = false;
+  for (const id in cart){ const q = cart[id], i = byId[id]; count += q; if (i.price) sum += i.price * q; else unpriced = true; }
+  return { count, sum, unpriced };
+}
+function renderBar(beat){
+  const { count, sum } = totals(), bar = $("#bar");
+  bar.classList.toggle("on", count > 0);
+  document.body.classList.toggle("has-bar", count > 0);
+  $("#barTxt").textContent = count ? `${t().items(count)} · ${fmt(sum)}` : "";
+  if (beat){ const h = $("#barHeart"); h.classList.remove("beat"); void h.offsetWidth; h.classList.add("beat"); }
+}
+
+/* ================= Order sheet ================= */
+function renderSheet(){
+  const ids = Object.keys(cart), o = order, L = t();
+  if (!ids.length){
+    $("#sheetBody").innerHTML = `<div class="nothing">${IC.heart}<p>${L.emptyCart}</p></div>`;
+  } else {
+    const detail = o.type === "delivery"
+      ? `<textarea class="field" id="fAddr" rows="2" placeholder="${L.addrPh}" aria-label="${L.addrPh}">${esc(o.address)}</textarea>`
+      : o.type === "dinein"
+      ? `<input class="field" id="fTable" inputmode="numeric" placeholder="${L.tablePh}" aria-label="${L.tablePh}" value="${esc(o.table)}">`
+      : `<div class="lbl2" style="margin-top:12px">${L.pickupL}</div><div class="picks">${Object.keys(L.picks).map(k => `<button type="button" data-pick="${k}" aria-pressed="${o.pickup === k}">${L.picks[k]}</button>`).join("")}</div>`;
+    $("#sheetBody").innerHTML = `
+      ${ids.map(id => { const i = byId[id]; return `
+        <div class="line" data-id="${id}">
+          <div class="thumb" style="width:48px;height:48px">${photo(i, 48)}</div>
+          <div class="info"><p class="nm">${esc(nm(i))}</p>${i.price ? `<span class="pr">${fmt(i.price * cart[id])}</span>` : `<span class="pr na">${L.priceSoon}</span>`}</div>
+          <div class="ctl">${ctlHTML(i)}</div>
+        </div>`; }).join("")}
+      <div class="lbl2" id="typeL">${L.orderType}</div>
+      <div class="seg" role="radiogroup" aria-labelledby="typeL">
+        ${["delivery", "dinein", "takeaway"].map(k => `<label><input type="radio" name="otype" value="${k}" ${o.type === k ? "checked" : ""}><span>${L.types[k]}</span></label>`).join("")}
+      </div>
+      ${detail}
+      ${o.noteOpen || o.note
+        ? `<textarea class="field" id="fNote" rows="2" placeholder="${L.notePh}" aria-label="${L.addNote}">${esc(o.note)}</textarea>`
+        : `<button class="linkish" type="button" id="noteBtn">${IC.plus}${L.addNote}</button>`}`;
+  }
+  const { count, sum, unpriced } = totals();
+  $("#sumV").textContent = `${fmt(sum)} ${L.currency}`;
+  $("#sumN").textContent = unpriced ? L.unpriced : "";
+  const send = $("#send");
+  send.setAttribute("aria-disabled", String(!count));
+  updateLink();
+}
+
+/* The WhatsApp ticket (D-022): reads like an order, nothing else */
+function ticket(){
+  const L = t(), o = order, lines = [];
+  lines.push(`*${L.tk.order} · ${L.types[o.type].toUpperCase()}*`);
+  lines.push(M.meta.shop[lang] || M.meta.shop.en, "");
+  for (const id in cart){
+    const i = byId[id], q = cart[id];
+    lines.push(`${q} × ${nm(i)}` + (i.price ? ` — ${fmt(i.price * q)}` : ""));
+  }
+  const { sum, unpriced } = totals();
+  lines.push("", `*${L.tk.subtotal}: ${fmt(sum)} ${L.currency}*` + (unpriced ? ` ${L.tk.unpriced}` : ""));
+  const extra = [];
+  if (o.type === "delivery" && o.address.trim()) extra.push(`*${L.tk.address}:* ${o.address.trim()}`);
+  if (o.type === "dinein" && o.table.trim())     extra.push(`*${L.tk.table}:* ${o.table.trim()}`);
+  if (o.type === "takeaway" && o.pickup)          extra.push(`*${L.tk.pickup}:* ${L.picks[o.pickup]}`);
+  if (o.note.trim())                              extra.push(`*${L.tk.note}:* ${o.note.trim()}`);
+  if (extra.length) lines.push("", ...extra);
+  return lines.join("\n");
+}
+function updateLink(){ $("#send").href = totals().count ? wa(ticket()) : "#"; }
+
+let lastFocus = null;
+function openSheet(){
+  lastFocus = document.activeElement;
+  renderSheet();
+  $("#sheet").classList.add("on"); $("#scrim").classList.add("on"); document.body.classList.add("lock");
+  setTimeout(() => $("#sheet .x").focus({ preventScroll: true }), 50);
+}
+function closeSheet(){
+  $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); document.body.classList.remove("lock");
+  if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+}
+
+/* ================= Open status (O-003) ================= */
+function mins(s){ const [h, m] = s.split(":").map(Number); return h * 60 + m; }
+function clock(s){ const [h, m] = s.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${t().ampm(h)}`; }
+function status(){
+  const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Beirut", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
+  const get = k => p.find(x => x.type === k).value;
+  const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"));
+  const now = +get("hour") * 60 + +get("minute"), a = mins(CFG.HOURS.open);
+  // Before opening time we are still in the previous day's late evening.
+  const shift = now < a ? (day + 6) % 7 : day, close = CFG.HOURS.close[shift], b = mins(close);
+  const open = b < a ? (now >= a || now < b) : (now >= a && now < b);
+  const el = $("#status");
+  el.classList.toggle("closed", !open);
+  el.querySelector("span").textContent = open ? t().openNow(clock(close)) : t().closedNow(clock(CFG.HOURS.open));
+}
+
+/* ================= Chips: scroll-spy + search ================= */
+let observer;
+function spy(){
+  observer?.disconnect();
+  observer = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) activate(e.target.dataset.g); });
+  }, { rootMargin: "-80px 0px -70% 0px" });
+  document.querySelectorAll(".group").forEach(g => observer.observe(g));
+}
+function activate(id){
+  document.querySelectorAll(".chip").forEach(c => {
+    const on = c.dataset.go === id;
+    c.setAttribute("aria-current", on);
+    if (on){ const bar = $("#chips"), r = c.offsetLeft - (bar.clientWidth - c.offsetWidth) / 2; bar.scrollTo({ left: r, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+  });
+}
+function filter(){
+  const q = $("#q").value.trim().toLowerCase();
+  let any = false;
+  document.querySelectorAll(".group").forEach(g => {
+    let gAny = false;
+    g.querySelectorAll(".subwrap").forEach(s => {
+      let sAny = false;
+      s.querySelectorAll(".item").forEach(it => { const hit = !q || it.dataset.s.includes(q); it.hidden = !hit; sAny ||= hit; });
+      s.hidden = !sAny; gAny ||= sAny;
+    });
+    g.hidden = !gAny; any ||= gAny;
+  });
+  $("#none").hidden = any;
+}
+
+/* ================= Events ================= */
+document.addEventListener("click", e => {
+  const b = e.target.closest("button, a");
+  if (!b) return;
+  const d = b.dataset;
+  if (d.add){ setQty(d.add, 1); renderBar(true); }
+  else if (d.inc){ setQty(d.inc, (cart[d.inc] || 0) + 1); renderBar(true); }
+  else if (d.dec){ setQty(d.dec, (cart[d.dec] || 0) - 1); }
+  else if (d.go){ $("#q").value = ""; filter(); document.getElementById("g-" + d.go).scrollIntoView(); activate(d.go); }
+  else if (d.pick){ order.pickup = order.pickup === d.pick ? "" : d.pick; renderSheet(); }
+  else if (b.id === "noteBtn"){ order.noteOpen = true; renderSheet(); $("#fNote").focus(); }
+  else if (d.close !== undefined){ closeSheet(); }
+  else if (b.id === "bar"){ openSheet(); }
+  else if (b.id === "lang"){ lang = lang === "en" ? "ar" : "en"; store.set("cbs-lang", lang); renderAll(); }
+});
+$("#scrim").addEventListener("click", closeSheet);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#sheet").classList.contains("on")) closeSheet(); });
+$("#sheet").addEventListener("change", e => { if (e.target.name === "otype"){ order.type = e.target.value; renderSheet(); } });
+$("#sheet").addEventListener("input", e => {
+  const id = e.target.id;
+  if (id === "fAddr"){ order.address = e.target.value; store.set("cbs-address", order.address); }
+  else if (id === "fTable") order.table = e.target.value;
+  else if (id === "fNote") order.note = e.target.value;
+  updateLink();
+});
+$("#q").addEventListener("input", filter);
+
+function renderAll(){ renderStatic(); renderFavs(); renderMenu(); renderBar(); if ($("#sheet").classList.contains("on")) renderSheet(); }
+renderAll();
+setInterval(status, 60000);
+</script>
+</body>
+</html>
